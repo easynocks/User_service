@@ -1,0 +1,98 @@
+import com.github.spotbugs.snom.SpotBugsTask
+
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.0.0-M2'
+	id 'io.spring.dependency-management' version '1.1.7'
+    id 'checkstyle'
+    id 'com.github.spotbugs' version '6.0.18'
+}
+
+group = 'com.msk'
+version = '0.0.1-SNAPSHOT'
+description = 'User Service For Msk'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+    implementation files('dbJar/database-0.0.1-SNAPSHOT-plain.jar')
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis-reactive'
+	implementation 'org.springframework.boot:spring-boot-starter-data-mongodb-reactive'
+	implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation("org.springframework.boot:spring-boot-starter-webflux:4.0.0-M3")
+	implementation group: 'com.drewnoakes', name: 'metadata-extractor', version: '2.19.0'
+	implementation("org.springframework.boot:spring-boot-starter-websocket:4.0.1")
+	compileOnly 'org.projectlombok:lombok'
+	//	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+	runtimeOnly 'org.postgresql:postgresql'
+	annotationProcessor 'org.projectlombok:lombok'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'io.projectreactor:reactor-test'
+	testImplementation 'org.springframework.security:spring-security-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+
+
+def configDir = "${project.rootDir}/quality"
+
+// ✅ Checkstyle
+checkstyle {
+    toolVersion = '10.7.0'
+    configFile = file("$configDir/checkstyle/checkstyle.xml")
+}
+
+// Instead of checkstyleMain/checkstyleTest (removed), configure via tasks.named
+tasks.named('checkstyleMain', Checkstyle).configure {
+    source = fileTree("src/main/java")
+    ignoreFailures = false
+    maxWarnings = 0
+}
+
+tasks.named('checkstyleTest', Checkstyle).configure {
+    source = fileTree("src/test/java")
+}
+
+tasks.withType(Checkstyle).configureEach {
+    reports {
+        xml.required = false
+        html.required = true
+    }
+}
+
+// ✅ SpotBugs
+spotbugs {
+    toolVersion = '4.8.4'
+    effort = "max"
+    reportLevel = "high"
+    ignoreFailures = true
+}
+
+tasks.withType(SpotBugsTask).configureEach {
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
+}

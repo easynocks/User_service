@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- ========================= -->
+    <!-- Global Properties -->
+    <!-- ========================= -->
+    <property name="LOG_DIR" value="logs"/>
+    <property name="LOG_FILE" value="${LOG_DIR}/user-service-diagnostic.log"/>
+
+    <!-- ========================= -->
+    <!-- File Rolling Appender -->
+    <!-- ========================= -->
+    <appender name="FILE-ROLLING"
+              class="ch.qos.logback.core.rolling.RollingFileAppender">
+
+        <file>${LOG_FILE}</file>
+
+        <rollingPolicy
+                class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+
+            <fileNamePattern>
+                ${LOG_DIR}/archived/user-service-diagnostic.%d{yyyy-MM-dd}.%i.log
+            </fileNamePattern>
+
+            <!-- Max size per log file -->
+            <maxFileSize>10MB</maxFileSize>
+
+            <!-- Keep logs for 60 days -->
+            <maxHistory>60</maxHistory>
+
+            <!-- Max total archive size -->
+            <totalSizeCap>20GB</totalSizeCap>
+        </rollingPolicy>
+
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <charset>UTF-8</charset>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %c{1} [%thread] %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- ========================= -->
+    <!-- WebSocket Log Appender -->
+    <!-- ========================= -->
+    <appender name="WS-APPENDER"
+              class="com.msk.user.config.websocketconfig.WebSocketLogbackAppender"/>
+
+    <!-- ========================= -->
+    <!-- Application Loggers -->
+    <!-- ========================= -->
+    <logger name="com.msk.user" level="INFO" additivity="false">
+        <appender-ref ref="FILE-ROLLING"/>
+        <appender-ref ref="WS-APPENDER"/>
+    </logger>
+
+    <logger name="com.easynoks.database" level="INFO" additivity="false">
+        <appender-ref ref="FILE-ROLLING"/>
+        <appender-ref ref="WS-APPENDER"/>
+    </logger>
+
+    <!-- ========================= -->
+    <!-- Root Logger -->
+    <!-- ========================= -->
+    <root level="ERROR">
+        <appender-ref ref="FILE-ROLLING"/>
+    </root>
+
+</configuration>
